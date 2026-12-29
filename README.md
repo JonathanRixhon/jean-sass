@@ -1,512 +1,510 @@
 # jean-sass
 
-## Get started
+A Sass toolkit: a CSS reset, a central config (colors, typography, spacings, grid…), CSS variables generated from that config, and functions and mixins to use them.
 
-First add `jean-sass` to your package.json's dependencies.
+- [Installation](#installation)
+- [Project structure](#project-structure)
+- [Configuration](#configuration)
+- [Functions](#functions)
+- [Mixins](#mixins)
+- [Libraries](#libraries)
+- [Contributing](#contributing)
+
+## Installation
+
+You need Node.js, a project with a `package.json`, and a bundler that compiles Sass (Vite or webpack). For the Sass CLI, see [Without a bundler](#without-a-bundler).
+
+### 1. Install the packages
 
 ```sh
-npm install whitecube/jean-sass
+npm install "github:JonathanRixhon/jean-sass#v1"
+npm install -D sass
 ```
 
-Once it's done, to use it you can either, run the command follwing command :
+The package is not on the npm registry: it is installed from GitHub, but you import it as `@whitecube/jean-sass`.
 
-```sh
-npx jean-sass install
-```
+> This README documents the `v1` branch. `npm install whitecube/jean-sass` installs the upstream `main` branch instead, where `color()` has a different signature and color variables are stored as raw RGB values.
 
-OR
+### 2. Generate the Sass files
+
+Run this from the root of your project, with the folder you want your Sass files in:
 
 ```sh
 npx jean-sass install resources/sass
 ```
 
-or use it as a more classical way by using it in your files:
+The path is relative to the current folder. Without a path, the command asks for one.
+
+> ⚠️ Run it once. Running it again on the same folder **overwrites** the generated files, including your config.
+
+### 3. Import the entry file
+
+Import `app.scss` from your JavaScript entry file:
+
+```js
+// resources/js/app.js
+import "../sass/app.scss";
+```
+
+With **Vite**, there is nothing else to configure.
+
+With **webpack**, install the loaders:
+
+```sh
+npm install -D webpack webpack-cli sass-loader css-loader mini-css-extract-plugin
+```
+
+```js
+// webpack.config.js
+const MiniCssExtractPlugin = require("mini-css-extract-plugin");
+
+module.exports = {
+  mode: "production",
+  entry: "./resources/js/app.js",
+  plugins: [new MiniCssExtractPlugin()],
+  module: {
+    rules: [
+      {
+        test: /\.scss$/,
+        use: [MiniCssExtractPlugin.loader, "css-loader", "sass-loader"],
+      },
+    ],
+  },
+};
+```
+
+### 4. Check that it works
+
+Create `resources/sass/parts/_card.scss`:
 
 ```scss
-@use "@whitecube/jean-sass";
 @use "@whitecube/jean-sass/tools" as *;
-body {
-  font-size: rem(1000);
+
+.card {
+  padding: spacing("padding.s");
+  border-radius: radius("cards");
+  color: color("alert.red");
 }
 ```
 
-## How to use it
-
-### Configuration
-
-After running the installation script a folder `installation_path/config` with these files will be created.
-
-- `_breakpoints.scss`
-- `_colors.scss`
-- `_config.scss`
-- `_fonts.scss`
-- `_grid.scss`
-- `_typography.scss`
-
-These files are symply the configuration files for _jean-sass_, you can add as much as you want, for your personal use.
-
-Here is how it is build
+Add it to `resources/sass/parts/_parts.scss`:
 
 ```scss
-/*
-* Import the config module to be able to merge
-* your variables to the global $config array.
-*/
+@use "title";
+@use "card";
+```
+
+Build your project (`npx vite build` or `npx webpack`). The CSS contains:
+
+```css
+.card {
+  padding: var(--spacing-padding-s);
+  border-radius: var(--radius-cards);
+  color: var(--colors-alert-red, #ff1a1a);
+}
+```
+
+Next, set your own values in the [configuration](#configuration).
+
+### Without a bundler
+
+The Sass CLI only finds npm packages through `pkg:` URLs. In **every** generated file, replace `"@whitecube/jean-sass…"` with `"pkg:@whitecube/jean-sass…"`:
+
+```scss
+@use "pkg:@whitecube/jean-sass/tools" as *;
+```
+
+Then compile with the Node.js package importer:
+
+```sh
+npx sass --pkg-importer=node resources/sass/app.scss public/app.css
+```
+
+### Without the generated files
+
+You can also import the package directly:
+
+```scss
+@use "@whitecube/jean-sass"; // CSS reset + default config
+@use "@whitecube/jean-sass/tools" as *; // functions and mixins
+
+body {
+  font-size: rem(18);
+}
+```
+
+`font-size()`, `line-height()`, `spacing()` and `radius()` return CSS variables. Without the generated `base/_css-vars.scss`, you have to [create those variables](#create-css-varbase-config-unit-false) yourself.
+
+### Troubleshooting
+
+| Error                                                       | Fix                                                                                                                                       |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `Can't find stylesheet to import` on `@whitecube/jean-sass` | With the Sass CLI, follow [Without a bundler](#without-a-bundler). With a bundler, check that `node_modules/@whitecube/jean-sass` exists. |
+| `The configuration map doesn't have a … key`                | The key is missing from your config, or `@use "@whitecube/jean-sass"` is not loaded first in `app.scss`.                                  |
+| `The … key is not defined`                                  | Add the key to the **default** breakpoint (`desktop`) of that config file.                                                                |
+
+## Project structure
+
+```
+resources/sass
+├── app.scss              Entry file
+├── base
+│   ├── _base.scss
+│   ├── _css-vars.scss    Creates the CSS variables from the config
+│   └── _foundation.scss  Your global rules (body, links…)
+├── config
+│   ├── _config.scss      Loads every config file
+│   ├── _breakpoints.scss
+│   ├── _colors.scss
+│   ├── _fonts.scss
+│   ├── _grid.scss
+│   ├── _radius.scss
+│   ├── _spacings.scss
+│   ├── _transitions.scss
+│   └── _typography.scss
+└── parts
+    ├── _parts.scss       Loads every part
+    └── _title.scss       Example: .title--h1 to .title--h6
+```
+
+Keep the order of the imports in `app.scss`: the config has to load before the files that use it, and `import-fonts()` has to come last.
+
+`app.scss` also loads `@whitecube/jean-sass/utility`, which adds two classes:
+
+- `.grid`: displays the grid as a background. Rename it with the `css_class` key of `config/_grid.scss`, or set the key to `false` to remove it.
+- `.sro`: hides an element visually but keeps it available to screen readers.
+
+## Configuration
+
+The generated config files are commented out and show the default values. To change some, uncomment the file and edit it:
+
+```scss
+// config/_colors.scss
 @use "@whitecube/jean-sass/config";
 
-/*
-* Set up your colors, transition, typography,…
-* config array
-*/
 $config: (
-  "white": white,
-  "black": black,
-  "grey": grey,
+  "brand": #3b5bdb,
   "text": (
     "disabled": #cfcfcf,
   ),
 );
 
-/*
-* Add your values to the config under
-* the desired name, here, 'colors'
-*/
 @include config.merge("colors", $config);
 ```
 
-#### Responsive variables
+Your values are **merged** with the defaults: you only write what you change or add, and the other default values stay.
 
-Some variables are responsive, to make it work, you have to set up the breakpoints in the `breakpoints.breakpoints` key in the `config/_breakpoints.scss`.
+To add your own config file, create it in `config/`, load it in `config/_config.scss` and pick a new key for `config.merge()`.
+
+### Responsive values
+
+`typography`, `spacings` and `radius` have one set of values per breakpoint. Breakpoints are defined in `config/_breakpoints.scss`:
 
 ```scss
 $config: (
-  // …
-  // 👉 Here
+  "default": "desktop",
+  // Used outside of any media query
   "breakpoints": (
       "desktop": 1200px,
       "mobile": 640px,
-    )
+    ),
 );
 ```
 
-Then, set up the same breakpoint in the desired config file, here, `config/_typography.scss`, if the key is the same in mobile, you can just ignore it.
+Use the same names in the other config files. Values are in pixels, without units, and are converted to `rem`. A key that doesn't change on `mobile` can be left out:
 
 ```scss
+// config/_typography.scss
 $config: (
   "font-sizes": (
     "desktop": (
       "h1": 64,
-      "h2": 56,
-      "h3": 44,
-      "h4": 36,
-      "h5": 24,
-      "h6": 20,
-      "body-single": 18,
       "body": 16,
-      "body-listing": 16,
-      "small-text": 14,
-      "label": 12,
     ),
     "mobile": (
       "h1": 36,
-      "h2": 32,
-      "h3": 28,
-      "h4": 24,
-      "h5": 20,
-      "h6": 18,
-      "body-single": 16,
     ),
   ),
 );
 ```
 
-### Base
+Non-default values apply **below** their breakpoint: here, `mobile` applies under 640px.
 
-The `base` folder is the place where all the css vars are created and the foundation can be edited.
+### Fonts
 
-In `_css-vars.scss` you can find a list of mixins that creates variables based on your configuration.
-In `_foundation.scss` you can set un the more global rules for your project.
+1. Put your font files in a folder, for example `resources/fonts`.
+2. Declare them in `config/_fonts.scss`:
 
-### Functions
+```scss
+@use "@whitecube/jean-sass/config";
+
+$fonts-stack: (
+  "inter": (
+    "regular": (
+      family: "Inter",
+      stack: (
+        Helvetica,
+        Arial,
+        sans-serif,
+      ),
+      weight: 400,
+      style: normal,
+      file: "inter-regular",
+      // Without extension. Default: group-variant
+      formats: (
+          woff2,
+          woff,
+        ),
+      // Default: eot woff2 woff ttf svg
+    ),
+  ),
+);
+
+$config: (
+  "fonts-stack": $fonts-stack,
+  "fonts-path": "../fonts/", // With Vite, relative to app.scss
+);
+
+@include config.merge("fonts", $config);
+```
+
+3. Use the font with the [`font()`](#fontname-variant-regular-properties-family-weight-style) mixin. Only fonts used this way get a `@font-face` rule.
+
+For a single format, keep the trailing comma: `formats: (woff2,)`.
+
+## Functions
+
+Every example below needs this import at the top of the file:
+
+```scss
+@use "@whitecube/jean-sass/tools" as *;
+```
+
+### Config values
+
+#### `color($keys...)`
+
+Returns a color of `config/_colors.scss` as a CSS variable, with the color itself as fallback. Both syntaxes give the same result:
+
+```scss
+.error {
+  color: color("alert.red"); // var(--colors-alert-red, #ff1a1a)
+  color: color("alert", "red");
+}
+```
+
+#### `font-size($size)` and `line-height($size)`
+
+Return a value of `config/_typography.scss`.
+
+```scss
+.title {
+  font-size: font-size("h1"); // var(--fs-h1)
+  line-height: line-height("h1"); // var(--lh-h1)
+}
+```
+
+#### `spacing($key)`
+
+Returns a value of `config/_spacings.scss`.
+
+```scss
+.card {
+  padding: spacing("padding.s"); // var(--spacing-padding-s)
+}
+```
+
+#### `radius($size)`
+
+Returns a value of `config/_radius.scss`.
+
+```scss
+.card {
+  border-radius: radius("cards"); // var(--radius-cards)
+}
+```
+
+#### `transition($name)`
+
+Returns an easing of `config/_transitions.scss`.
+
+```scss
+.link {
+  transition: opacity 0.3s transition("ease-out-quad");
+}
+```
+
+#### `get-css-var($base, $key)`
+
+Returns any CSS variable created in `base/_css-vars.scss`. It doesn't check that the variable exists.
+
+```scss
+.part {
+  font-size: get-css-var("fs", "h1"); // var(--fs-h1)
+  color: get-css-var("colors", "grey.100"); // var(--colors-grey-100)
+}
+```
+
+### Units
+
+#### `rem($goal, $root)`
+
+Converts pixels to `rem`. `$root` defaults to `typography.base-font-size` (16).
+
+```scss
+.text {
+  font-size: rem(34); // 2.125rem
+}
+```
+
+#### `em($goal, $parent)`
+
+Converts pixels to `em`, based on the font size of the parent (16 by default).
+
+```scss
+.text {
+  font-size: em(12, 16); // 0.75em
+}
+```
+
+#### `mid($min, $max, $min-width, $max-width)`
+
+Returns a fluid size between two pixel values, as a `clamp()`. By default it grows from a 320px wide screen up to `grid.width`.
+
+```scss
+.text {
+  font-size: mid(16, 24);
+}
+```
+
+#### `rmUnit($var)`
+
+Removes the unit of a number: `rmUnit(16px)` returns `16`.
+
+### Grid
+
+These functions use `config/_grid.scss`. The results below are for the default grid: 12 columns, 1200 wide, gutters of 24.
 
 #### `col($col, $parent)`
 
-Get the desired percentage value based of the grid you set up in your `config/_grid.scss`. The first argument is the columns amount, the second one is the parent's column width.
-
-```html
-<div class="parent">
-  <div class="child"></div>
-</div>
-```
+Width of `$col` columns, in % of a parent that is `$parent` columns wide. The gutters between the columns are included.
 
 ```scss
-//Always import your tools here
-@use "@whitecube/jean-sass/tools" as *;
-
 .parent {
-  // The parent will take 8 columns of the grid
-  width: col(8, 12);
+  width: col(8, 12); // 66%
 }
 
-.child {
-  // The child will take 2 columns of the grid based
-  // on the parent width which is 8 cols
+.parent .child {
   width: col(2, 8);
 }
 ```
 
 #### `colGut($col, $gut, $colParent, $gutParent)`
 
-Get the desired percentage value based of the grid you set up in your `config/_grid.scss`. The first argument is the columns amount, second the gutter amount, the third one is the parent's column amount then the the parent's gutter amount.
-
-```html
-<div class="parent">
-  <div class="child"></div>
-</div>
-```
+Same as `col()`, with **extra** gutters added to the element and to its parent.
 
 ```scss
-//Always import your tools here
-@use "@whitecube/jean-sass/tools" as *;
-
-.parent {
-  // The parent will take 8 columns of the grid
-  width: colGut(8, 7, 12, 12);
-}
-
-.child {
-  // The child will take 4 columns and 3 gutters of the
-  // grid based on the parent width which is 8 cols + 7 gutters
-  width: colGut(4, 3, 8, 7);
-}
-```
-
-#### `color($keys...)`
-
-Get the colors based on the config, you can use it in 3 different way based on you `config/_colors.scss` file.
-
-```scss
-// _colors.scss simple config
-$config: (
-  "white": white,
-  "black": black,
-  "grey": #f5f5f5,
-  "text": (
-    "disabled": rebeccapurple,
-  ),
-);
-
-// _your-part-file.scss
-//Always import your tools here
-@use "@whitecube/jean-sass/tools" as *;
-
-// Argument based synthax
-.text-disabled {
-  color: color("text", "disabled");
-}
-
-// Dotted synthax
-.text-disabled {
-  color: color("text.disabled");
-}
-
-// Still dotted synthax (simple)
-.grey {
-  color: color("grey");
-}
-```
-
-#### `em($goal, $parent)`
-
-Get the desired em size based on the parent size.
-
-```scss
-// Font size of 12px or 0.75em if the parent has a 16px, 1em,… font size.
-.font-size {
-  font-size: em(12, 16);
-}
-```
-
-#### `fixedCol($col)`
-
-Get the fixed width based of the amount of column in
-specified in the first parameter. This value is calculated based on values in the `config/_typography.scss` file. The value you'll get is **unitless**, don't forget to use it with `rem()`, `em()`,… functions.
-
-```scss
-//Always import your tools here
-@use "@whitecube/jean-sass/tools" as *;
-
-// _grid.scss simple config
-$config: (
-  unit: 1em,
-  columns: 12,
-  width: 1200,
-  gutter_size: 24,
-);
-
-// _your-part-file.scss
-.my-container {
-  // fixedCol(4) returns a unitless value, rem(), convert it into a css readable value.
-  max-width: rem(fixedCol(4));
-}
-```
-
-#### `fixedGut($gut)`
-
-Get the gutter width based of the amount of column in
-specified in the first parameter. This value is calculated based on values in the `config/_typography.scss` file. The value you'll get is **unitless**, don't forget to use it with `rem()`, `em()`,… functions.
-
-```scss
-//Always import your tools here
-@use "@whitecube/jean-sass/tools" as *;
-
-// _grid.scss simple config
-$config: (
-  unit: 1em,
-  columns: 12,
-  width: 1200,
-  gutter_size: 24,
-);
-
-// _your-part-file.scss
-.spacer {
-  // fixedGut(4) returns a unitless value, rem(), convert it into a css readable value.
-  max-width: rem(fixedGut(4));
+.element {
+  // 4 columns and 1 extra gutter, in a parent of 12 columns
+  width: colGut(4, 1, 12, 0);
 }
 ```
 
 #### `gutter($parent)`
 
-Get the desired percentage value of a **single gutter** based of the grid you set up in your `config/_grid.scss`. The first argument is the parent's column amount.
+Width of one gutter, in % of a parent that is `$parent` columns wide.
 
 ```scss
-//Always import your tools here
+.element {
+  margin-left: gutter(4); // 6.25%
+}
+```
+
+#### `fixedCol($col)` and `fixedGut($gut)`
+
+Fixed width of columns or gutters. The result has no unit: wrap it in `rem()` or `em()`.
+
+```scss
+.element {
+  max-width: rem(fixedCol(4)); // 24rem
+  margin-left: rem(fixedGut(4)); // 6rem
+}
+```
+
+### Strings, lists and maps
+
+| Function                                  | Example                           | Result    |
+| ----------------------------------------- | --------------------------------- | --------- |
+| `str-replace($string, $search, $replace)` | `str-replace("a.b", ".", "-")`    | `"a-b"`   |
+| `str-split($string, $separator)`          | `str-split("a.b", ".")`           | `"a" "b"` |
+| `list-concat($list, $separator)`          | `list-concat((a, b), "-")`        | `"a-b"`   |
+| `map-deep-get($map, $keys...)`            | `map-deep-get((a: (b: 1)), a, b)` | `1`       |
+
+## Mixins
+
+Same import as the functions:
+
+```scss
 @use "@whitecube/jean-sass/tools" as *;
-
-// _grid.scss simple config
-$config: (
-  unit: 1em,
-  columns: 12,
-  width: 1200,
-  gutter_size: 24,
-);
-
-// _your-part-file.scss
-.my-container {
-  // 1 gutter for a parent of 4 cols
-  width: gutter(4);
-}
 ```
 
-#### `get-css-var($base, $key)`
+### Responsive
 
-Get the css value based on what you specified in the `base` files, for example:
+#### `mq($from, $until, $and)`
+
+Media queries based on your breakpoints, from [sass-mq](https://github.com/sass-mq/sass-mq).
 
 ```scss
-// base/_css-var.scss
-@include create-css-var("colors", config.get("colors"));
-@include create-css-var-responsive(
-  "fs",
-  config.get("typography.font-sizes"),
-  "rem"
-);
+.card {
+  @include mq($from: "mobile") {
+    // 640px and wider
+  }
 
-// parts/_some part file.scss
-.part {
-  font-size: get-css-var("fs", "h1"); // return `font-size: var(--fs-h1);`
-  color: get-css-var(
-    "colors",
-    "grey.100"
-  ); // return `font-size: var(--colors-grey-100);`
-}
-```
+  @include mq($until: "mobile") {
+    // Below 640px
+  }
 
-#### `mid( $min: rem(14), $max: rem(16), $min-width: rem(320), $max-width: rem(config.get('grid.width')))`
-
-Get a fluid size between the `$min` and `$max` values depending on the max grid width and the min width. It generate a `clamp()` type value.
-
-```scss
-//Always import your tools here
-@use "@whitecube/jean-sass/tools" as *;
-
-.m-xl {
-  font-size: mid(16, 24);
-}
-
-.m-xl {
-  font-size: mid(rem(16), rem(24));
-}
-
-.m-xl {
-  font-size: mid("m", "xl");
-}
-```
-
-#### `rem($goal, $root)`
-
-Get the desired `rem` size by its name as first parameter the second paremeter is the root value for `rem` units.
-
-```scss
-//Always import your tools here
-@use "@whitecube/jean-sass/tools" as *;
-
-.m {
-  font-size: rem(34)
-  font-size: rem(34, 16)
-}
-```
-
-### Mixins
-
-#### `aspec-ratio($width, $height)`
-
-Add an aspect ratio to the element bu using the padding bottom technique
-
-```scss
-.ar-16-9 {
-  @include aspect-ratio(16, 9);
-  // OR
-  @include aspect-ratio(1920, 1080);
-}
-```
-
-##### Output
-
-```css
-.ar-16-9 {
-  position: relative;
-}
-
-.ar-16-9::before {
-  content: "";
-  display: block;
-  width: 100%;
-  padding-bottom: 56.25%;
-}
-```
-
-#### `clearfix([both|left|right])`
-
-Reset float on parent-element of floated elements, the default value is `clearfix(both)`.
-
-```scss
-.clearfix {
-  @include clearfix(left);
-}
-```
-
-#### `clickableTransparentBg()`
-
-Adds a transparent background-image on links for example. **REALLY USEFULL**.
-
-```scss
-.clickableTransparentBg {
-  @include clickableTransparentBg();
-}
-```
-
-#### `cover($offset1, $offset2, $offset3, $offset4)`
-
-Sets an element in an absolute position, covering its relative parent. Parameters are the values from the `top`, `right`, `bottom`, `left` the parameter 's order works the same as the css `padding`, `margin`,…
-
-```scss
-.card-link {
-  @include cover();
-}
-```
-
-#### `create-css-var-responsive($base, $config, $unit: false)`
-
-This mixin allows you to create css variables that are responsive. Here is how it works.
-
-First, in the `breakpoints.breakpoints` config key in the `config/_breakpoints.scss`, you have to define your breakpoints like this:
-
-```scss
-// config/_breakpoints.scss
-$config: (
-  "default": "desktop",
-  // 👈 Your default variables that will be use without media query
-  "breakpoints": (
-      "desktop": 1200px,
-      // 👈 Breakpoint with px units
-      "mobile": 640px,
-    ),
-);
-```
-
-Once it is done, you have to repeat those values in the concerned config map like so:
-
-```scss
-// config/_typography.scss
-$config: (
-  //...
-  "font-sizes": (
-      "desktop": (
-        // 👈 Use your breakpoint here
-        "h1": 64,
-        "h2": 56,
-        "h3": 44,
-        //...
-      ),
-      "mobile": (
-        // 👈 Use your breakpoint here
-        "h1": 36,
-        //...
-      ),
-    )
-);
-```
-
-As you can see, no need to repeat your keys in the `mobile` key in this case if the value doesn't change.
-
-The first parameter is the prefix, then the config and an optional unit, for now only `rem` is supported. it will generate css output like s: `--prefix-key1-key2: 'value'` of for the following config
-
-```scss
-$config: (
-  "key1": (
-    "desktop": (
-      "key2": "value",
-    ),
-    "mobile": (
-      "key2": "value",
-    ),
-  ),
-);
-
-@include create-css-var-responsive("prefix", $config);
-```
-
-Here is how to use it:
-
-```scss
-// base/_css-var.scss
-:root {
-  @include create-css-var-responsive(
-    "fs",
-    config.get("typography.font-sizes"),
-    "rem"
-  );
-}
-```
-
-##### Output
-
-```css
-:root {
-  --fs-h1: 4rem;
-  --fs-h2: 3.5rem;
-  --fs-h3: 2.75rem;
-}
-@media (max-width: 39.99em) {
-  :root {
-    --fs-h1: 2.25rem;
+  @include mq("mobile", "desktop") {
+    // From 640px to just below 1200px
   }
 }
 ```
 
+### Typography
+
+#### `font($name, $variant: regular, $properties: family weight style)`
+
+Adds the `font-*` properties of a font declared in [`config/_fonts.scss`](#fonts).
+
+```scss
+.text {
+  @include font("inter", "regular");
+}
+
+.family-and-weight-only {
+  @include font("inter", "regular", family weight);
+}
+```
+
+```css
+.text {
+  font-family: "Inter", Helvetica, Arial, sans-serif;
+  font-weight: 400;
+  font-style: normal;
+}
+```
+
+#### `import-fonts()`
+
+Adds the `@font-face` rules of the fonts used with `font()`. The generated `app.scss` already calls it.
+
+### CSS variables
+
+The generated `base/_css-vars.scss` already uses both mixins. You need them only to expose your own config.
+
 #### `create-css-var($base, $config, $unit: false)`
 
-This function loops recusively through a map to write css vars like so:
+Creates one variable per value of a map. Set `$unit` to `"rem"` to convert pixels to `rem`.
 
 ```scss
 $config: (
@@ -521,8 +519,6 @@ $config: (
 }
 ```
 
-##### Output
-
 ```css
 :root {
   --colors-grey-000: #ffffff;
@@ -530,164 +526,163 @@ $config: (
 }
 ```
 
-#### `font($name, $variant: regular, $properties: family weight style)`
+#### `create-css-var-responsive($base, $config, $unit: false)`
 
-Creates the necessary font-\* declarations for using the
-font at the desired place.
+Same, for a map with one level of [breakpoints](#responsive-values).
 
 ```scss
-.full-font {
-  //These values have to be set up in the dont config file.
-  @include font("inter", "bold");
-}
+$config: (
+  "desktop": (
+    "h1": 64,
+    "h2": 56,
+  ),
+  "mobile": (
+    "h1": 36,
+  ),
+);
 
-.family-weight-only {
-  //These values have to be set up in the dont config file.
-  @include font("inter", "bold", "family" "weight");
+:root {
+  @include create-css-var-responsive("fs", $config, "rem");
 }
 ```
-
-##### Output
 
 ```css
-.full-font {
-  font-family: "Inter";
-  font-weight: bold;
-  font-style: normal;
+:root {
+  --fs-h1: 4rem;
+  --fs-h2: 3.5rem;
 }
-
-.family-weight-only {
-  font-family: "Inter";
-  font-weight: bold;
-}
-```
-
-#### `grid()`
-
-Sets an element in an absolute position, covering its relative parent. Parameters are the values from the `top`, `right`, `bottom`, `left` the parameter 's order works the same as the css `padding`, `margin`,…
-
-```scss
-.card-link {
-  //These values have to be set up in the dont config file.
-  @include font("inter", "bold");
+@media (max-width: 39.99em) {
+  :root {
+    --fs-h1: 2.25rem;
+  }
 }
 ```
 
-#### `grid($columnColor: tomato, $gutterColor: white,$columns: config.get('grid.columns'))`
+### Layout
 
-Display a pattern as background of the element to make the grid appear. You can customize the colors and grid width by changing the parameters.
+#### `cover($offset1, $offset2, $offset3, $offset4)`
+
+Positions an element in `absolute` over its relative parent. The offsets default to `0` and follow the same order as `padding`: top, right, bottom, left.
 
 ```scss
-.element__wrapper {
-  @include grid();
+.card__link {
+  @include cover();
 }
 ```
 
-#### `hidden()`
+#### `aspect-ratio($width, $height)`
 
-Hide an element but still make it readable for sreen readers.
-
-```scss
-.sreen-reader-only {
-  @include hidden();
-}
-```
-
-#### `obj-fit-cover()`
-
-Allow you to add `object-fit: cover;` and its polyfill with the `font-family` trick.
+Sets a ratio with a `::before` element and the `padding-bottom` technique.
 
 ```scss
-.ofc {
-  @include obj-fit-cover();
-}
-```
-
-#### `resetFW()`
-
-Cleares width and float on element.
-
-```scss
-.float {
-  @include resetFW();
+.video {
+  @include aspect-ratio(16, 9);
 }
 ```
 
 #### `respVideoContainer($col, $parent)`
 
-Uses col among other properties to create a video container (iframe) for the amout of columns in a certain amount of parent-columns. With the padding bottom method to keep aspect-ratio.
+Makes a 16:9 container for an `iframe`, `$col` columns wide in a parent of `$parent` columns.
 
 ```scss
-.video__container {
-  @include respVideoContainer();
+.video {
+  @include respVideoContainer(6, 12);
+}
+```
+
+#### `grid($columnColor: tomato, $gutterColor: white, $columns)`
+
+Displays the grid as a background, to check your alignments. `$columns` defaults to `grid.columns`.
+
+```scss
+.wrapper {
+  @include grid();
+}
+```
+
+#### `clearfix($w: both)`
+
+Clears the floated children of an element. Accepts `both`, `left` or `right`.
+
+#### `resetFW()`
+
+Resets the `width` and `float` of an element.
+
+### Visibility and shapes
+
+#### `hidden()` and `visible()`
+
+`hidden()` hides an element but keeps it available to screen readers. `visible()` reverts it.
+
+```scss
+.skip-link {
+  @include hidden();
+
+  &:focus {
+    @include visible();
+  }
 }
 ```
 
 #### `triangle($dir: right, $w: 20, $h: 20, $color: #000000)`
 
-Creates css triangles. Use it on every element you want.
-
-Available directions:
-
-- topLeft
-- top
-- topRight
-- right
-- bottomRight
-- bottom
-- bottomLeft
-- left
+Draws a triangle with borders. Directions: `top`, `topRight`, `right`, `bottomRight`, `bottom`, `bottomLeft`, `left`, `topLeft`.
 
 ```scss
-.element {
-  @include triangle(down, 20, 40, red);
+.tooltip::after {
+  content: "";
+  @include triangle(bottom, 20, 40, red);
 }
 ```
 
-#### `visible()`
+#### `clickableTransparentBg()`
 
-Revese the effect caused by the `hidden()` mixin.
+Adds a transparent background image, to make an empty block clickable in old versions of Internet Explorer.
 
-```scss
-.not-hidden-anymore {
-  @include visible();
-}
-```
+## Libraries
 
-### Libraries
+### Config
 
-#### Config
-
-The config library is there to manage all jean-sass variable, to make it work properly. 4 pillars to make it work:
-
-- the global `$config` array, which is where all jean-sass variable are stored.
-- the `set($key, $value)` mixin to add values
-- the `get($key)` mixin to get values
-- the `merge($key, $value)` mixin to deep merge arrays of config values.
-
-Everyone of these functions works with dotted synthax. Example, `get('grid.width')`.
-
-##### `set($key, $value, $merge: false)`
-
-Set values easly in the config `$array`.
+Reads and writes the global config. Keys use the dotted syntax.
 
 ```scss
-@use "@whitecube/jean-sass/lib/config";
+@use "@whitecube/jean-sass/config";
 
-@include set("grid.unit", $value); // result => $config: (grid:(unit: $value));
-@include set(
+// Merge a map into a top-level key, and keep the other values
+@include config.merge(
   "grid",
   (
-    unit: $value,
+    "width": 1400,
   )
-); // result => $config: (grid:(unit: $value));
-@include set("grid", "nothing"); // result => $config: (grid:'nothing');
+);
+
+// Set a single value
+@include config.set("grid.width", 1400);
+
+.element {
+  // Read a value. Fails if the key doesn't exist
+  max-width: config.get("grid.width") * 1px;
+
+  // Check if a key exists
+  @if config.exist("grid.width") {
+    margin: auto;
+  }
+}
 ```
 
-##### Function - `get($key)`
+`config.get("*")` returns the whole config.
 
-Get a value using the dotted synthax
+### Easings
 
-```scss
-font-size: set("grid.unit", $value);
+The easings are also available as variables in the tools, for example `$ease-out-quad`.
+
+## Contributing
+
+```sh
+git clone -b v1 git@github.com:JonathanRixhon/jean-sass.git
+cd jean-sass
+npm install
+npm test
 ```
+
+`npm test` compiles `tests/sass/app.scss`: it fails if something doesn't compile, but it doesn't compare the output. A pre-commit hook runs it, then formats the staged files with Prettier.
