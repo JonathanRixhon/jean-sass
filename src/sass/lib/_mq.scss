@@ -239,10 +239,9 @@ $media-type: all !default;
 
 /// Sort a map by values (works with numbers only)
 ///
-/// @access private
 /// @param {Map} $map - Map to sort
 /// @returns {Map} Map sorted by value
-@function _map-sort-by-value($map) {
+@function map-sort-by-value($map) {
   $map-sorted: ();
   $map-keys: map.keys($map);
   $map-values: map.values($map);
@@ -283,7 +282,7 @@ $media-type: all !default;
   );
 
   @include config.set("breakpoints.breakpoints.#{$name}", $new-breakpoint);
-  $breakpoints: _map-sort-by-value(config.get("breakpoints.breakpoints"));
+  $breakpoints: map-sort-by-value(config.get("breakpoints.breakpoints"));
   @include config.set("breakpoints.breakpoints", $breakpoints);
 }
 
