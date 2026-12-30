@@ -16,3 +16,40 @@
     color: config.get("value.key2");
   }
 }
+
+// replace: drops the previous values, keeps the sibling keys
+@include config.set(
+  "replaced",
+  (
+    "a": (
+      "old": 1,
+    ),
+    "b": 2,
+  )
+);
+@include config.replace(
+  "replaced.a",
+  (
+    "new": 1,
+  )
+);
+@if config.get("replaced") !=
+  (
+    "a": (
+        "new": 1,
+      ),
+    "b": 2
+  )
+{
+  @error "config.replace() on a nested key should only replace that key";
+}
+
+@include config.replace(
+  "replaced",
+  (
+    "c": 3,
+  )
+);
+@if config.get("replaced") != ("c": 3) {
+  @error "config.replace() on a top-level key should drop the previous values";
+}

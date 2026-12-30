@@ -194,6 +194,15 @@ $config: (
 
 Your values are **merged** with the defaults: you only write what you change or add, and the other default values stay.
 
+To **replace** the defaults instead, use `config.replace()`. Only your values are left, so only they become CSS variables:
+
+```scss
+// config/_colors.scss
+@include config.replace("colors", $config);
+```
+
+It also accepts a nested key, such as `"spacings.desktop.gap"`. Everything under the key is removed, so include every value your project still uses. For `breakpoints`, `fonts`, `grid` and `typography`, the package reads some keys itself (`grid.width`, `typography.base-font-size`…): replace a nested key there, such as `"typography.font-sizes"`.
+
 To add your own config file, create it in `config/`, load it in `config/_config.scss` and pick a new key for `config.merge()`.
 
 ### Responsive values
@@ -268,7 +277,7 @@ $config: (
 @include config.merge("fonts", $config);
 ```
 
-3. Use the font with the [`font()`](#fontname-variant-regular-properties-family-weight-style) mixin. Only fonts used this way get a `@font-face` rule.
+1. Use the font with the [`font()`](#fontname-variant-regular-properties-family-weight-style) mixin. Only fonts used this way get a `@font-face` rule.
 
 For a single format, keep the trailing comma: `formats: (woff2,)`.
 
@@ -658,6 +667,15 @@ Reads and writes the global config. Keys use the dotted syntax.
 
 // Set a single value
 @include config.set("grid.width", 1400);
+
+// Replace a map, and drop the other values
+@include config.replace(
+  "spacings.desktop.gap",
+  (
+    "s": 16,
+    "m": 24,
+  )
+);
 
 .element {
   // Read a value. Fails if the key doesn't exist
