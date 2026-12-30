@@ -62,6 +62,12 @@
 .font {
   @include font.font(inter, regular);
   @include font.font(inter, custom);
+  // Same variant again: must not add a second @font-face
+  @include font.font("inter", "regular");
+}
+
+@if config.get("fonts.used-fonts.inter") != (regular custom) {
+  @error "Used fonts: #{config.get("fonts.used-fonts.inter")}";
 }
 
 @include import-fonts.import-fonts();
