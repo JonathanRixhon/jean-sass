@@ -13,7 +13,7 @@
     // push item to array
     $split-arr: list.append($split-arr, $item);
     // remove item and separator from string
-    $string: string.slice($string, $index + 1);
+    $string: string.slice($string, $index + string.length($separator));
     // find new index of separator
     $index: string.index($string, $separator);
   }

@@ -6,7 +6,7 @@
 @use "../../lib/config";
 @use "get-css-var" as *;
 
-@function line-height($size: m) {
+@function line-height($size) {
   $default-key: 'typography.line-height.#{config.get("breakpoints.default")}.#{$size}';
 
   @if config.exist($default-key) == false {
