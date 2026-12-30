@@ -27,6 +27,17 @@
   $config: map.set($config, $args...) !global;
 }
 
+// - @include config.replace( $key: string, $value: mixed)
+// **********************************************************
+// Replaces everything under $key, default values included.
+// Use merge to keep them.
+// example:
+//   @include config.replace('colors', ('brand': #3b5bdb));
+// **********************************************************
+@mixin replace($key, $value) {
+  @include set($key, $value);
+}
+
 // Get the config value by dotted synthax key.
 @function get($key) {
   $keys: str-split($key, ".");
