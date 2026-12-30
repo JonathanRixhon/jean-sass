@@ -14,10 +14,12 @@
     $currentVariants: config.get("fonts.used-fonts.#{string.quote($group)}");
   }
 
-  $currentVariants: list.append($currentVariants, $variant);
+  @if not list.index($currentVariants, $variant) {
+    $currentVariants: list.append($currentVariants, $variant);
 
-  @include config.set(
-    "fonts.used-fonts.#{string.quote($group)}",
-    $currentVariants
-  );
+    @include config.set(
+      "fonts.used-fonts.#{string.quote($group)}",
+      $currentVariants
+    );
+  }
 }
