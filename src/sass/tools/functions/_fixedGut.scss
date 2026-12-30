@@ -1,7 +1,7 @@
 //  - fixedGut( $col: number )
 // **********************************************************
 // returns size based on the specified amount of gutter.
-// uses the units you chose in config/global
+// The result has no unit: wrap it in rem() or em().
 // **********************************************************
 @use "../../lib/config";
 

@@ -1,15 +1,14 @@
 @use "sass:map";
 @use "../../lib/config";
 @use "../mixins/font-face" as *;
-@use "../functions/map-deep-get" as *;
 
-// - @include import-fonts($font-stack)
+// - @include import-fonts()
 // **********************************************************
 // Creates @font-face declarations for all used and defined
 // fonts in current porject state
 // **********************************************************
 
-@mixin import-fonts($font-stack: config.get("fonts.fonts-stack")) {
+@mixin import-fonts() {
   @each $group, $variations in config.get("fonts.used-fonts") {
     @each $variant in $variations {
       $font-properties: config.get("fonts.fonts-stack.#{$group}.#{$variant}");
