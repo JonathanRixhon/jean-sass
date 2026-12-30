@@ -16,7 +16,15 @@
   }
 
   $config: map.remove($config, config.get("breakpoints.default"));
-  @each $breakpoint, $value in config.get("breakpoints.breakpoints") {
+  // Largest first, so that smaller breakpoints override larger ones
+  $breakpoints: ();
+  @each $name
+    in map.keys(map-sort-by-value(config.get("breakpoints.breakpoints")))
+  {
+    $breakpoints: list.join($name, $breakpoints);
+  }
+
+  @each $breakpoint in $breakpoints {
     @if map.has-key($config, $breakpoint) {
       @include mq($until: $breakpoint) {
         & {
