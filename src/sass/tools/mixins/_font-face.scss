@@ -28,10 +28,9 @@
     ttf: "truetype",
   );
 
-  @if () {
+  $buster: "";
+  @if $bust {
     $buster: string.slice("" + math.random(), 3);
-  } @else {
-    $buster: "";
   }
 
   @each $ext in $extensions {
