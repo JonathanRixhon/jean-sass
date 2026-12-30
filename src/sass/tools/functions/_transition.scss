@@ -4,7 +4,6 @@
 // **********************************************************
 
 @use "../../lib/config";
-@use "get-css-var" as *;
 
 @function transition($name) {
   $default-key: "transitions.#{$name}";

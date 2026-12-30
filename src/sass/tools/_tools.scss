@@ -1,6 +1,4 @@
-/*
-* Functions
-*/
+// Functions
 @forward "functions/col";
 @forward "functions/colGut";
 @forward "functions/color";
@@ -22,9 +20,7 @@
 @forward "functions/str-split";
 @forward "functions/transition";
 
-/*
-* Mixins
-*/
+// Mixins
 @forward "mixins/aspect-ratio";
 @forward "mixins/clearfix";
 @forward "mixins/clickableTransparentBg";
@@ -42,13 +38,9 @@
 @forward "mixins/triangle";
 @forward "mixins/visible";
 
-/*
-* Libs
-*/
+// Libs
 @forward "../lib/mq";
 @forward "../lib/decimals";
 @forward "../lib/easing";
-/*
-* Custom
-*/
+// Custom
 // @forward "custom/…";

@@ -9,7 +9,6 @@
 @use "sass:meta";
 @use "track-fonts" as *;
 @use "../../lib/config";
-@use "../functions/map-deep-get" as *;
 
 @mixin font($name, $variant: regular, $properties: family weight style) {
   $font-properties: config.get("fonts.fonts-stack.#{$name}.#{$variant}");

@@ -1,5 +1,3 @@
-@use "sass:string";
-
 @function list-concat($list, $separator) {
   $string: "";
 
