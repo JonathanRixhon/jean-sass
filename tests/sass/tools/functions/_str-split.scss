@@ -1,0 +1,9 @@
+@use "../../../../src/sass/tools/functions/str-split" as *;
+
+@if str-split("a.b.c", ".") != ("a" "b" "c") {
+  @error "str-split() with a single character separator";
+}
+
+@if str-split("a--b--c", "--") != ("a" "b" "c") {
+  @error "str-split() with a separator of several characters";
+}
