@@ -50,12 +50,11 @@
   "homepage": "https://github.com/whitecube/jean-sass#readme",
   "devDependencies": {
     "husky": "^9.1.7",
-    "lint-staged": "^15.5.2",
-    "prettier": "^3.5.0",
-    "sass": "^1.91.0"
+    "lint-staged": "^16.4.0",
+    "prettier": "^3.10.3",
+    "sass": "^2.3.0"
   },
   "lint-staged": {
     "*.{js,scss,json,md}": "prettier --write"
-  },
-  "packageManager": "pnpm@10.6.3+sha512.bb45e34d50a9a76e858a95837301bfb6bd6d35aea2c5d52094fa497a467c43f5c440103ce2511e9e0a2f89c3d6071baac3358fc68ac6fb75e2ceb3d2736065e6"
+  }
 }
