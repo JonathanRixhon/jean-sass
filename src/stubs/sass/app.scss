@@ -5,6 +5,6 @@
 @use "./base/base";
 @use "./parts/parts";
 
-// Import only used fonts. (please use the font(name, variant) function.
+// Import only the fonts used with the font($name, $variant) mixin.
 @use "@whitecube/jean-sass/tools/mixins/import-fonts" as *;
 @include import-fonts();

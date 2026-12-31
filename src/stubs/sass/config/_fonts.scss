@@ -1,26 +1,22 @@
-//@use "@whitecube/jean-sass/config";
+// @use '@whitecube/jean-sass/config';
 
-// Available fonts declaration. Map format :
 // $fonts-stack: (
-//      group: (
-//          variant: (
-//              family: "font-family-name",
-//              stack: (Helvetica, Arial, sans-serif),
-//              weight: normal,
-//              style: normal,
-//              file: "mt-font-file", // optional, will take group-variant by default
-//              formats: (woff2, woff), // optional, will take (eot woff2 woff ttf svg) by default
-//              bust: false // optional, will add a random string in the font's URL query parameters for cache busting
-//          ),
-//          ...
-//      ),
-//      ...
+//     'inter': (
+//         'regular': (
+//             family: 'Inter',
+//             stack: (Helvetica, Arial, sans-serif),
+//             weight: 400,
+//             style: normal,
+//             file: 'inter-regular', // optional, without extension, will take group-variant by default
+//             formats: (woff2, woff), // optional, will take (eot woff2 woff ttf svg) by default
+//             bust: false, // optional, will add a random string in the font's URL query parameters for cache busting
+//         ),
+//     ),
 // );
 
 // $config: (
-//     'used-fonts': (),
 //     'fonts-stack': $fonts-stack,
-//     'fonts-path': '../fonts/',
+//     'fonts-path': '../fonts/', // With Vite, relative to app.scss
 // );
 
 // @include config.merge('fonts', $config);
