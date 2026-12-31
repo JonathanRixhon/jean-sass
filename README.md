@@ -159,6 +159,7 @@ resources/sass
 │   ├── _fonts.scss
 │   ├── _grid.scss
 │   ├── _radius.scss
+│   ├── _shadows.scss
 │   ├── _spacings.scss
 │   ├── _transitions.scss
 │   └── _typography.scss
@@ -214,9 +215,9 @@ $config: (
   "default": "desktop",
   // Used outside of any media query
   "breakpoints": (
-      "desktop": 1200px,
-      "mobile": 640px,
-    ),
+    "desktop": 1200px,
+    "mobile": 640px,
+  ),
 );
 ```
 
@@ -261,9 +262,9 @@ $fonts-stack: (
       file: "inter-regular",
       // Without extension. Default: group-variant
       formats: (
-          woff2,
-          woff,
-        ),
+        woff2,
+        woff,
+      ),
       // Default: eot woff2 woff ttf svg
     ),
   ),
@@ -331,6 +332,27 @@ Returns a value of `config/_radius.scss`.
 .card {
   border-radius: radius("cards"); // var(--radius-cards)
 }
+```
+
+#### `shadow($key)`
+
+Returns a shadow of `config/_shadows.scss` as a CSS variable, with the shadow itself as fallback.
+
+```scss
+.card {
+  box-shadow: shadow("m"); // var(--shadow-m, 0 4px 12px rgba(0, 0, 0, 0.1))
+}
+```
+
+A config value can hold several shadows, separated by commas and wrapped in parentheses:
+
+```scss
+$config: (
+  "card": (
+    0 1px 2px rgba(#000000, 0.1),
+    0 8px 24px rgba(#000000, 0.1),
+  ),
+);
 ```
 
 #### `transition($name)`

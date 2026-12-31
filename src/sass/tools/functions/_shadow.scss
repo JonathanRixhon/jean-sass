@@ -1,0 +1,13 @@
+// - shadow($key)
+// **********************************************************
+// returns the defined shadow.
+// **********************************************************
+
+@use "../../lib/config";
+@use "str-replace" as *;
+
+@function shadow($key) {
+  $name: str-replace($key, ".", "-");
+  // Interpolated, so that a list of several shadows stays valid as a fallback
+  @return var(--shadow-#{$name}, #{config.get("shadows.#{$key}")});
+}

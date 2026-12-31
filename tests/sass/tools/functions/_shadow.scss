@@ -1,0 +1,13 @@
+@use "../../../../src/sass/lib/config";
+@use "../../../../src/sass/tools/functions/shadow" as *;
+
+.shadow {
+  box-shadow: shadow("m");
+}
+
+// Nested key, several shadows
+@include config.set("shadows.card.hover", (0 1px 2px red, 0 4px 8px blue));
+$shadow: shadow("card.hover");
+@if "#{$shadow}" != "var(--shadow-card-hover, 0 1px 2px red, 0 4px 8px blue)" {
+  @error "Unexpected shadow() output: #{$shadow}";
+}
